@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=0.4">
+    <title>لیستی سەفەر</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            background: #f8f9fa;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .tab:hover {
+            background: #e9ecef;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .add-item-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 2px dashed #667eea;
+        }
+        
+        .add-item-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .add-item-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        
+        .add-item-btn {
+            padding: 12px 25px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .add-item-btn:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .uncheck-btn {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .uncheck-btn:hover {
+            background: #e0a800;
+            transform: scale(1.05);
+        }
+
+        .reset-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: #c82333;
+            transform: scale(1.05);
+        }
+        
+        .checklist {
+            margin-top: 20px;
+        }
+        
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+        }
+        
+        .checklist-item:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .checklist-item.checked {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .checklist-item.checked .item-text {
+            text-decoration: line-through;
+            color: #155724;
+        }
+
+        .checklist-item.critical {
+            background: #ffe6e6;
+            border: 3px solid #dc3545;
+            animation: pulse 2s infinite;
+        }
+
+        .checklist-item.critical .item-text {
+            color: #dc3545;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .checklist-item.critical .item-icon {
+            animation: shake 0.5s infinite;
+            font-size: 35px;
+        }
+
+        .checklist-item.critical.checked {
+            background: #d4edda;
+            border-color: #28a745;
+            animation: none;
+        }
+
+        .checklist-item.critical.checked .item-icon {
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 20px 10px rgba(220, 53, 69, 0);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+        
+        .item-icon {
+            font-size: 30px;
+            margin-left: 15px;
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        .item-text {
+            flex: 1;
+            font-size: 18px;
+            font-weight: 500;
+        }
+        
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .checklist-item.checked .checkbox {
+            background: #28a745;
+            border-color: #28a745;
+        }
+        
+        .checkbox::after {
+            content: '✓';
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .checklist-item.checked .checkbox::after {
+            display: block;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .checklist-item:hover .delete-btn {
+            opacity: 1;
+        }
+        
+        .delete-btn:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+        
+        .stats {
+            padding: 20px;
+            background: #f8f9fa;
+            text-align: center;
+            font-size: 16px;
+            color: #666;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .important-note {
+            background: #ffcccc;
+            border: 4px solid #dc3545;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            animation: glow 2s infinite;
+            box-shadow: 0 0 30px rgba(220, 53, 69, 0.5);
+        }
+
+        .important-note strong {
+            color: #dc3545;
+            font-size: 24px;
+            display: block;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            animation: blink 1.5s infinite;
+        }
+
+        .important-note span {
+            color: #dc3545;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 30px rgba(220, 53, 69, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 50px rgba(220, 53, 69, 0.8);
+            }
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="container">
+        
+        <div class="header">
+            <h1>📋 لیستی سەفەر</h1>
+            <p>بەرپرسیارانە ئامادەبە بۆ سەفەر</p>
+        </div>
+        <!-- ستامپی دروستکەر -->
+<div style="
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px 30px;
+">
+  <div style="
+    position: relative;
+    display: inline-block;
+    padding: 18px 40px;
+    border: 4px solid #4f8ef7;
+    border-radius: 12px;
+    font-family: 'Cairo', sans-serif;
+    text-align: center;
+    color: #4f8ef7;
+    opacity: 0.75;
+    transform: rotate(-4deg);
+    box-shadow:
+      0 0 0 2px #4f8ef7,
+      0 0 18px rgba(79,142,247,0.3),
+      inset 0 0 18px rgba(79,142,247,0.07);
+    background: transparent;
+    letter-spacing: 1px;
+    pointer-events: none;
+    user-select: none;
+  ">
+    <!-- ستێری سەرەوە -->
+    <div style="
+      position: absolute;
+      top: -1px; left: 50%;
+      transform: translateX(-50%) translateY(-50%);
+      background: inherit;
+      padding: 0 10px;
+      font-size: 13px;
+      color: #4f8ef7;
+      letter-spacing: 3px;
+      font-weight: 700;
+    ">✦ ✦ ✦</div>
+
+    <div style="font-size: 15px; font-weight: 700; margin-bottom: 4px; letter-spacing: 2px;">
+      دروست کراوە لە لایەن
+    </div>
+    <div style="font-size: 22px; font-weight: 900; letter-spacing: 1px;">
+      ئاراس لطیف
+    </div>
+
+    <!-- ستێری خوارەوە -->
+    <div style="
+      position: absolute;
+      bottom: -1px; left: 50%;
+      transform: translateX(-50%) translateY(50%);
+      background: inherit;
+      padding: 0 10px;
+      font-size: 13px;
+      color: #4f8ef7;
+      letter-spacing: 3px;
+      font-weight: 700;
+    ">✦ ✦ ✦</div>
+  </div>
+</div>
+<!-- کۆتایی ستامپ -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('departure')">🎒 چوون بۆ سەر ئەرک</button>
+            <button class="tab" onclick="switchTab('return')">🏠 گەڕانەوە</button>
+        </div>
+
+        <!-- Departure Tab -->
+        <div id="departure" class="tab-content active">
+            <div class="action-buttons">
+                <button class="action-btn uncheck-btn" onclick="uncheckAll('departure')">❌ لابردنی هەموو نیشانەکان</button>
+                <button class="action-btn reset-btn" onclick="resetList('departure')">🔄 گەڕاندنەوە بۆ حاڵەتی سەرەتایی</button>
+            </div>
+
+            <div class="add-item-section">
+                <h3 style="margin-bottom: 15px; color: #667eea;">➕ زیادکردنی بابەتی نوێ</h3>
+                <div class="add-item-form">
+                    <input type="text" id="departureInput" class="add-item-input" placeholder="ناوی بابەت بنووسە...">
+                    <button onclick="addItem('departure')" class="add-item-btn">زیادکردن</button>
+                </div>
+            </div>
+            
+            <div class="checklist" id="departureChecklist"></div>
+            <div class="stats" id="departureStats"></div>
+        </div>
+
+        <!-- Return Tab -->
+        <div id="return" class="tab-content">
+            <div class="important-note">
+                <strong>⚠️ زۆر زۆر گرنگ! ⚠️</strong>
+                <span>🚨 سجلی خەفارەت ئیمزا بکە 🚨</span>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn uncheck-btn" onclick="uncheckAll('return')">❌ لابردنی هەموو نیشانەکان</button>
+                <button class="action-btn reset-btn" onclick="resetList('return')">🔄 گەڕاندنەوە بۆ حاڵەتی سەرەتایی</button>
+            </div>
+
+            <div class="add-item-section">
+                <h3 style="margin-bottom: 15px; color: #667eea;">➕ زیادکردنی بابەتی نوێ</h3>
+                <div class="add-item-form">
+                    <input type="text" id="returnInput" class="add-item-input" placeholder="ناوی بابەت بنووسە...">
+                    <button onclick="addItem('return')" class="add-item-btn">زیادکردن</button>
+                </div>
+            </div>
+            
+            <div class="checklist" id="returnChecklist"></div>
+            <div class="stats" id="returnStats"></div>
+        </div>
+    </div>
+
+    <script>
+        const originalDepartureItems = [
+    { text: 'مێش کوژ', icon: '🦟' },
+    { text: 'هاڕدی خاریجی', icon: '💾' },
+    { text: 'موسی ڕیش تاشین', icon: '🪒' },
+    { text: 'دەمانچە', icon: '🔫' },
+    { text: 'خاولی', icon: '🧺' },
+    { text: 'شەهنی موبایل', icon: '🔌' },
+    { text: 'لاپتۆپ و شەحنەکەی', icon: '💻' },
+    { text: 'ئایپاد', icon: '📱' },
+    { text: 'تەقسیمی کارەبا', icon: '🔌' },
+    { text: 'عەینەک', icon: '👓' },
+    { text: 'گوڵەبەڕۆژە', icon: '🌻' },
+    { text: 'کێک و بیبسی', icon: '🍰' },
+    { text: 'میوە', icon: '🍎' },
+    { text: 'پێڵاوی ڕەش', icon: '👞' },
+    { text: 'جلکی عەسکەری', icon: '🎖️' },
+    { text: 'قەند و چا', icon: '☕' },
+    { text: 'فلچە و مەعجون', icon: '🪥' },
+    { text: 'هیدفۆن', icon: '🎧' },
+    { text: 'کلیل هەردوولا', icon: '🔑' },
+    { text: 'سپرای قژ', icon: '💇' },
+    { text: 'شانە', icon: '💇' },
+    { text: 'ستاندی موبایل', icon: '📱' },
+    { text: 'شامپۆ', icon: '🧴' },
+    { text: 'قەڵەم جاف', icon: '✒️' },
+    { text: 'ڕاوتەری ئەنتەرنێت', icon: '📡' },
+    { text: 'داری ددان', icon: '🪥' },
+    { text: 'بێریە', icon: '🪖' },
+    { text: 'ماوس', icon: '🖱️' },
+    { text: 'بیجامە', icon: '🩳' },
+    { text: 'نیسکافە', icon: '☕' }
+];
+
+        const originalReturnItems = [
+            { text: 'تەقسیمی کارەبایی', icon: '🔌' },
+            { text: 'دەمانچە', icon: '🔫' },
+            { text: 'خاولی', icon: '🧺' },
+            { text: 'پێڵاو و جلک و بەرگ', icon: '👔' },
+            { text: 'ستاندی موبایل', icon: '📱' },
+            { text: 'ئایپاد', icon: '📱' },
+            { text: 'قەڵەمی ئایپاد', icon: '✏️' },
+            { text: 'سجلی خەفارەت ئیمزا بکە', icon: '📋', critical: true },
+             { text:'شەحنی موبایل' }
+        ];
+
+        let lists = {
+            departure: [],
+            return: []
+        };
+
+        let checkedItems = {
+            departure: {},
+            return: {}
+        };
+
+        // Load saved data
+        function loadData() {
+            const savedLists = localStorage.getItem('travelLists');
+            const savedChecked = localStorage.getItem('travelChecked');
+            
+            if (savedLists) {
+                lists = JSON.parse(savedLists);
+            } else {
+                lists.departure = [...originalDepartureItems];
+                lists.return = [...originalReturnItems];
+            }
+            
+            if (savedChecked) {
+                checkedItems = JSON.parse(savedChecked);
+            }
+        }
+
+        // Save data
+        function saveData() {
+            localStorage.setItem('travelLists', JSON.stringify(lists));
+            localStorage.setItem('travelChecked', JSON.stringify(checkedItems));
+        }
+
+        // Switch tabs
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Add new item
+        function addItem(listType) {
+            const input = document.getElementById(listType + 'Input');
+            const text = input.value.trim();
+            
+            if (text) {
+                lists[listType].push({ text: text, icon: '📌', custom: true });
+                input.value = '';
+                saveData();
+                renderChecklist(listType);
+            }
+        }
+
+        // Delete item (only custom items)
+        function deleteItem(listType, index, event) {
+            event.stopPropagation();
+            if (confirm('دڵنیای لە سڕینەوەی ئەم بابەتە؟')) {
+                lists[listType].splice(index, 1);
+                delete checkedItems[listType][index];
+                
+                // Reindex checked items
+                const newChecked = {};
+                Object.keys(checkedItems[listType]).forEach(key => {
+                    const numKey = parseInt(key);
+                    if (numKey > index) {
+                        newChecked[numKey - 1] = checkedItems[listType][key];
+                    } else if (numKey < index) {
+                        newChecked[numKey] = checkedItems[listType][key];
+                    }
+                });
+                checkedItems[listType] = newChecked;
+                
+                saveData();
+                renderChecklist(listType);
+            }
+        }
+
+        // Uncheck all items
+        function uncheckAll(listType) {
+            if (confirm('دڵنیای لە لابردنی هەموو نیشانەکان؟')) {
+                checkedItems[listType] = {};
+                saveData();
+                renderChecklist(listType);
+            }
+        }
+
+        // Reset list to original
+        function resetList(listType) {
+            if (confirm('دڵنیای لە گەڕاندنەوەی لیستەکە بۆ حاڵەتی سەرەتایی؟ هەموو زیادکراوەکان دەسڕێنەوە!')) {
+                lists[listType] = listType === 'departure' ? [...originalDepartureItems] : [...originalReturnItems];
+                checkedItems[listType] = {};
+                saveData();
+                renderChecklist(listType);
+            }
+        }
+
+        // Render checklist
+        function renderChecklist(listType) {
+            const checklist = document.getElementById(listType + 'Checklist');
+            checklist.innerHTML = '';
+            
+            const originalCount = listType === 'departure' ? originalDepartureItems.length : originalReturnItems.length;
+            
+            lists[listType].forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'checklist-item';
+                if (checkedItems[listType][index]) {
+                    div.classList.add('checked');
+                }
+                if (item.critical) {
+                    div.classList.add('critical');
+                }
+                
+                const isOriginal = index < originalCount;
+                const deleteButton = isOriginal ? '' : `<button class="delete-btn" onclick="deleteItem('${listType}', ${index}, event)">🗑️ سڕینەوە</button>`;
+                
+                div.innerHTML = `
+                    <div class="checkbox"></div>
+                    <div class="item-icon">${item.icon}</div>
+                    <div class="item-text">${item.text}</div>
+                    ${deleteButton}
+                `;
+                
+                div.addEventListener('click', () => toggleItem(listType, index));
+                checklist.appendChild(div);
+            });
+            
+            updateStats(listType);
+        }
+
+        // Toggle item
+        function toggleItem(listType, index) {
+            checkedItems[listType][index] = !checkedItems[listType][index];
+            saveData();
+            renderChecklist(listType);
+        }
+
+        // Update stats
+        function updateStats(listType) {
+            const statsDiv = document.getElementById(listType + 'Stats');
+            const total = lists[listType].length;
+            const checked = Object.values(checkedItems[listType]).filter(Boolean).length;
+            statsDiv.textContent = `${checked} لە ${total} تەواوکراوە`;
+        }
+
+        // Add item on Enter key
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('departureInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addItem('departure');
+            });
+            
+            document.getElementById('returnInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addItem('return');
+            });
+        });
+
+        // Initialize
+        loadData();
+        renderChecklist('departure');
+        renderChecklist('return');
+    </script>
+</body>
+</html>
